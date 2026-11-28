@@ -38,10 +38,11 @@ exec env CLAUDE_CONFIG_DIR="$HOME/.claude-2" claude "$@"
 1. `CLAUDE_CONFIG_DIR` already set: nothing is changed.
 2. `CLAUDE_ACCOUNT=1` or `2`: that account.
 3. Otherwise the second account when the first one's weekly use is 90% or more,
-   else the first. The figure comes from AgentDeck's usage cache
-   (`~/Library/Application Support/agentdeck/usage/usage-cache.json`), read once
-   per start; the second account's use is not read. Without the figure (no file,
-   no `jq`, an expired window) it takes the first.
+   else the first. The figure comes from the store of `ai-usage` (a dotfiles
+   script that a launchd service runs every 10 minutes)
+   (`~/.local/state/ai-usage/store.json`), read once per start; the second
+   account's use is not read. Without the figure (no file, no `jq`, an error on
+   the account, an expired window) it takes the first.
 
 `--continue` and `--resume` are picked the same way, since both accounts share
 the sessions. AgentDeck chooses the account of its own tabs in its server; that
