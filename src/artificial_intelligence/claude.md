@@ -44,30 +44,48 @@ sessions, memory, instructions and settings:
 | `history.jsonl` | the prompt history |
 | `CLAUDE.md`, `rules`, `skills`, `hooks` | the global instructions, rules, skills and hooks |
 | `settings.json`, `settings.local.json`, `keybindings.json` | the settings (so also the theme) |
+| `sessions` | the registry of running processes: peer sessions (`ListAgents`, `SendMessage`) see each other across the accounts (see below) |
 | `plugins/installed_plugins.json`, `known_marketplaces.json`, `marketplaces`, `cache`, `store`, `plugin-directory-cache-v2.json` | the installed plugins: the shared `settings.json` enables plugins, so a separate plugin directory left them enabled but not installed on `claude2` (`claude2 plugin list` now shows the same as `claude plugin list`) |
 
-Left separate, on purpose: `.claude.json` (the account's login state),
-`session-env`, `cache`, `backups` and `plugins/synced` (its entries are named
-`<id>_<id>`, which looks like account-synced plugins; not verified), and
-`sessions`.
+Left separate, on purpose: `.claude.json` (the account's login state), `session-env`,
+`cache`, `backups` and `plugins/synced` (its entries are named `<id>_<id>`, which
+looks like account-synced plugins; not verified).
+
+The folder-trust answers ("do you trust this folder") are stored per profile in
+its `.claude.json`, under `projects.<path>.hasTrustDialogAccepted`, so a new
+profile asks again in every directory. On 2026-11-28 the flag was copied for the
+105 directories trusted under `claude` into `~/.claude-2/.claude.json` (only that
+flag, with the file closed and a backup `.claude.json.pre-trust-*` beside it); to
+repeat it, close every `claude2` first, because a running one rewrites that file.
 
 `sessions` is not needed to resume: `~/.claude/sessions/<pid>.json` is the
 registry of running Claude processes (pid, session id, directory, version,
 `peerProtocol`), the one peer sessions use to see and message each other
 (`ListAgents`, `SendMessage`). Resuming reads the session logs in `projects`.
-What is NOT verified: whether a session running under `claude2` is visible to
-and reachable from a session under `claude` with the registries separate (the
-registry lists `reply_across_default_dirs` among its features). If peers must
-see each other across the accounts, test that before sharing `sessions`.
+
+Peers across the accounts need a SHARED `sessions` (tested 2026-11-28): with
+two registries a `claude2` session was registered in `~/.claude-2/sessions` and
+did not appear in `ListAgents` of a `claude` session. After `~/.claude-2/sessions`
+was made a link to `~/.claude/sessions` and `claude2` restarted, the `claude2`
+session appeared in `ListAgents` and a `SendMessage` from the `claude` session
+to it was delivered (success). A running process registers at its start, so a
+session started before the link must be restarted. Not tested: a message from
+the `claude2` session back to a `claude` session, and the per-session `.key`
+files with two accounts (no authentication error was seen).
 
 ### Continue a session on the other account
 
 `claude2 --continue` resumes the latest session of the current directory,
-whichever account started it; `claude2 --resume` lists the sessions to pick
+whichever account started it, and keeps the SAME session id (tested in print
+mode: the id printed after `--continue` was the id of the session started with
+`claude`), so it appends to the same transcript; `claude2 --resume` lists the sessions to pick
 from. Tested 2026-11-28: a session started with `claude` (a code word) was
 continued with `~/scripts/claude2 -p --continue` in the same directory, the same
 session id, and the answer used the earlier turn. The resumed session runs on
-the account that resumes it; the prompt cache is per account, so the first turn
+the account that resumes it. Two live processes on one session id (the original
+and the continued one) both write to that transcript: use one at a time, or start
+the second with `--fork-session` for a copy under a new id (not tested). The
+prompt cache is per account, so the first turn
 on the other account may be counted without a cache (the size of that cost was
 not measured).
 
