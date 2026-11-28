@@ -12,18 +12,67 @@ It only works in two places:
    or a path relative to the working directory (`@Downlo<Tab>`).
 2. In bash mode (line starting with `!`): `! ls ~/Downlo<Tab>`.
 
-## Two subscriptions: `claude` and `claude2`
+## Two subscriptions: `claude`, `claude1` and `claude2`
 
-`~/scripts/claude2` runs Claude Code on the second subscription:
+| Command | Account |
+| --- | --- |
+| `claude` | picked at start (see below) |
+| `claude1` | always the first (`~/.claude`), also from a shell inside a second-account session |
+| `claude2` | always the second (`CLAUDE_CONFIG_DIR=~/.claude-2`) |
+
+Every argument goes to Claude Code. All three are scripts, so they also work in
+a program that starts the agent itself (rr2), unlike a shell alias.
 
 ```sh
+# ~/scripts/claude1
+exec env -u CLAUDE_CONFIG_DIR CLAUDE_ACCOUNT=1 claude "$@"
+# ~/scripts/claude2
 exec env CLAUDE_CONFIG_DIR="$HOME/.claude-2" claude "$@"
 ```
 
-Every argument goes to `claude`. `~/.zshrc` has the same thing as an alias
-(`alias claude2='CLAUDE_CONFIG_DIR="$HOME/.claude-2" claude'`), but an alias
-does not exist in a non-interactive shell, so a program that starts the agent
-itself (rr2) needs the script or the variable, not the alias.
+### Automatic choice
+
+`~/scripts/claude-account/claude` is a `claude` that comes first in `PATH`
+(added in `~/.zshenv`) and runs the next one:
+
+1. `CLAUDE_CONFIG_DIR` already set: nothing is changed.
+2. `CLAUDE_ACCOUNT=1` or `2`: that account.
+3. Otherwise the second account when the first one's weekly use is 90% or more,
+   else the first. The figure comes from AgentDeck's usage cache
+   (`~/Library/Application Support/agentdeck/usage/usage-cache.json`), read once
+   per start; the second account's use is not read. Without the figure (no file,
+   no `jq`, an expired window) it takes the first.
+
+`--continue` and `--resume` are picked the same way, since both accounts share
+the sessions. AgentDeck chooses the account of its own tabs in its server; that
+is described in its repository.
+
+A program whose `PATH` was set before `~/.zshenv` had the line (a long-running
+process) does not use the picker until it is restarted from a new environment.
+
+### Up arrow: only this session's prompts
+
+The history file is shared, so without a filter Up recalls the prompts of every
+Claude in the project, from both accounts.
+`~/personal_projects/claude-own-history` (`bin/` put before `PATH` in
+`~/.zshrc`) makes Up recall only the prompts of the sessions the running process
+has had; Ctrl+R is meant to keep searching everything. Its README says how it
+works.
+
+- A caller's own `--settings` (AgentDeck tabs pass one) is merged with the
+  filter's `SessionStart` hook into one flag, with `jq`.
+- Not filtered: `claude "a prompt"` (a first argument that is not a flag is
+  taken for a subcommand), print mode, subcommands.
+- A Claude Code update can switch the filter off without any message: on 2.1.332
+  the history file started being opened with numeric flags (fixed 2026-11-28,
+  commit `19b2e4e`). Symptom: Up shows prompts of other sessions. Run with
+  `CLAUDE_OWN_HISTORY_DEBUG=1`, press Up, and look for `history read:
+  up-arrow` in `~/.local/state/claude-own-history/debug.log`.
+- A running session keeps what it started with: restart it after a change.
+
+Checked on 2026-11-28 with 2.1.332 through `claude`, `claude1` and `claude2`:
+with one session marked as own, Up showed only its prompts (`History 4/4` in a
+project with 472). A real AgentDeck tab was not tried, only the same arguments.
 
 ### Login
 
@@ -42,14 +91,18 @@ sessions, memory, instructions and settings:
 | --- | --- |
 | `projects` | the session logs and the per-project memory: `--resume` finds the same sessions under either account (a session file is not tied to an account) |
 | `history.jsonl` | the prompt history |
+| `paste-cache` | the text of large pastes, which history entries refer to |
 | `CLAUDE.md`, `rules`, `skills`, `hooks` | the global instructions, rules, skills and hooks |
 | `settings.json`, `settings.local.json`, `keybindings.json` | the settings (so also the theme) |
 | `sessions` | the registry of running processes: peer sessions (`ListAgents`, `SendMessage`) see each other across the accounts (see below) |
 | `plugins/installed_plugins.json`, `known_marketplaces.json`, `marketplaces`, `cache`, `store`, `plugin-directory-cache-v2.json` | the installed plugins: the shared `settings.json` enables plugins, so a separate plugin directory left them enabled but not installed on `claude2` (`claude2 plugin list` now shows the same as `claude plugin list`) |
 
 Left separate, on purpose: `.claude.json` (the account's login state), `session-env`,
-`cache`, `backups` and `plugins/synced` (its entries are named `<id>_<id>`, which
-looks like account-synced plugins; not verified).
+`cache`, `backups`, `file-history` and `plugins/synced` (the last one's entries
+are named `<id>_<id>`, which looks like account-synced plugins; not verified).
+`file-history` holds the file
+checkpoints of `/rewind`, so a session resumed on the other account may not
+find its older checkpoints (not tested).
 
 The folder-trust answers ("do you trust this folder") are stored per profile in
 its `.claude.json`, under `projects.<path>.hasTrustDialogAccepted`, so a new
@@ -75,6 +128,9 @@ files with two accounts (no authentication error was seen).
 
 ### Continue a session on the other account
 
+Plain `claude -c` or `claude --resume` picks the account like any start; use
+`claude1` or `claude2` to choose it.
+
 `claude2 --continue` resumes the latest session of the current directory,
 whichever account started it, and keeps the SAME session id (tested in print
 mode: the id printed after `--continue` was the id of the session started with
@@ -89,14 +145,16 @@ prompt cache is per account, so the first turn
 on the other account may be counted without a cache (the size of that cost was
 not measured).
 
-Created 2026-11-28. The old entries were moved to
+Created 2026-11-28 (`paste-cache` the same day, by
+`ln -s ~/.claude/paste-cache ~/.claude-2/paste-cache`; there was nothing to
+move, and removing the link undoes it). The old entries were moved to
 `~/.claude-2/.pre-link-YYYYMMDD-HHMMSS/`; undoing it is removing the links and
 moving them back. Verified: a session written under `claude2` appeared in
 `~/.claude/projects`. Not verified: two processes writing `settings.json` at
 the same moment (appending to `history.jsonl` is harmless).
 
-The script's own comment still says login, settings and history live in
-`~/.claude-2`; that was true before the links.
+The comment in `claude2` still says login, settings and history live in
+`~/.claude-2`; since the links only the login and the entries left separate do.
 
 ## Rozmowy
 
