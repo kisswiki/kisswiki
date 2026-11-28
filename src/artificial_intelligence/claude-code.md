@@ -82,6 +82,37 @@ and `/login`; a profile that is not logged in makes headless runs fail with
 "the profile loses the login". Check with
 `CLAUDE_CONFIG_DIR=$HOME/.claude-2 claude -p 'Reply with the single word: ok'`.
 
+### MCP servers, for example fff
+
+`claude mcp add -s user` writes into the `.claude.json` of the current
+configuration directory, which is not linked (it holds the account too). A
+server added under one subscription is therefore missing under the other:
+register it in each. For [fff](https://github.com/dmtrKovalenko/fff.nvim)
+(`fff-mcp`, a file search server):
+
+```sh
+# first account (~/.claude.json)
+claude1 mcp add -s user fff -- fff-mcp
+# second account (~/.claude-2/.claude.json)
+claude2 mcp add -s user fff -- fff-mcp
+
+# check each, from inside a repository
+claude1 mcp get fff
+claude2 mcp get fff
+```
+
+`~/scripts/claude2-setup` (in the dotfiles) does the second registration when
+the first account has the server, so on a new machine: register it in the first
+account, then run the script. It is safe to run again.
+
+- `claude mcp get fff` run in the home directory shows `Failed to connect`
+  (`CONNECTION_CLOSED`) under both accounts; in a repository it shows
+  `Connected` (checked 2026-11-29, fff-mcp 0.11.0).
+- A running session does not get the new tools: start a new one.
+- A hook that sends shell searches to fff must check that the session has the
+  tools, not only that `fff-mcp` is installed: otherwise a session without them
+  has its `grep` denied and nothing to use instead.
+
 ### One set of sessions for both
 
 `~/.claude-2` links these to `~/.claude`, so both accounts use the same
