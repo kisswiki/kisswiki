@@ -12,6 +12,49 @@ It only works in two places:
    or a path relative to the working directory (`@Downlo<Tab>`).
 2. In bash mode (line starting with `!`): `! ls ~/Downlo<Tab>`.
 
+### Fullscreen renderer: `/tui fullscreen`
+
+Why: text selected in the default renderer was pasted with a hard newline (and
+the two-space indent) where the screen only wrapped it. Claude Code writes those
+line breaks itself, so the terminal cannot join them.
+
+```
+/tui fullscreen   # switch and relaunch with the same conversation
+/tui default      # back
+```
+
+Checked on 2026-11-29 with 2.1.332 in Ghostty: two samples pasted in fullscreen
+(one by selecting, one with Cmd+C) had no newline; it was not confirmed that
+they crossed a wrap. The documentation does not say that copying joins wrapped
+lines.
+
+Other ways, not tested: `/copy` (copies the last response instead of the screen;
+`/copy 2` the one before), or ask Claude to write the text to a file or to
+`pbcopy`.
+
+What changes, according to the
+[documentation](https://code.claude.com/docs/en/fullscreen) (a research
+preview):
+
+- It draws on the alternate screen, like `vim`; the input box stays at the
+  bottom, with less flicker.
+- Claude Code scrolls: the wheel, PgUp/PgDn, Ctrl+Home, Ctrl+End.
+- Cmd+F of the terminal does not see the conversation: Ctrl+O, then `/`; `[`
+  there writes the conversation to the terminal's scrollback.
+- It captures the mouse. A selection is copied on release (`pbcopy`; OSC 52 over
+  SSH); "Copy on select" in `/config` turns that off. Shift+drag is the
+  terminal's own selection.
+- `CLAUDE_CODE_DISABLE_MOUSE=1` leaves the mouse to the terminal.
+- In tmux: the wheel needs `set -g mouse on`; do not use it in `tmux -CC`.
+
+Inside other programs (from reading source and documentation, nothing run):
+
+- herdr (0.9.3, my fork): should work. It passes the mouse, the wheel and
+  OSC 52 through, and while Claude captures the mouse Claude does the selecting.
+  Shift+drag selects across the whole screen, side bar included.
+- rr2-deck: it has no interface yet, so Claude cannot run in it; the needs are
+  queued there (item `wqiefh`).
+
 ## Two subscriptions: `claude`, `claude1` and `claude2`
 
 | Command | Account |
