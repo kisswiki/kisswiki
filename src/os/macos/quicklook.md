@@ -22,3 +22,7 @@ General > Login Items & Extensions > Media Extensions.
 
 yt-dlp attaches YouTube's thumbnail as is, as `cover.webp`, unless given
 `--convert-thumbnails jpg`.
+
+When one file still shows the app icon though its cover is like the others',
+Finder keeps an old thumbnail: `qlmanage -r cache`, then relaunch Finder
+(Option-right-click its Dock icon > Relaunch, or `killall Finder`).
