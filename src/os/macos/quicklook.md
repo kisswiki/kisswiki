@@ -9,9 +9,9 @@ embedded (yt-dlp `--embed-thumbnail`).
 QuickLook Video (<https://github.com/Marginal/QuickLookVideo>) adds a format
 reader and a video decoder as macOS Media Extensions; with them the system
 reads mkv itself, and Finder shows the embedded cover as the thumbnail
-(QuickLook Video 3.14, macOS 27). With a `cover.webp` it showed a frame of the
-video; after converting the covers to JPEG, `qlmanage -r cache` and reopening
-the folder, Finder showed the covers.
+(QuickLook Video 3.14, macOS 27), but only a JPEG one: three copies of one
+video, never shown in Finder before, with `cover.jpg`, with `cover.webp` and
+with no cover, showed the cover, a frame and a frame.
 
 ```shell
 brew install --cask quicklook-video
@@ -20,5 +20,5 @@ brew install --cask quicklook-video
 Then open QuickLook Video once and turn on both extensions in System Settings >
 General > Login Items & Extensions > Media Extensions.
 
-The cover should be JPEG or PNG (Matroska's cover art); yt-dlp attaches the
-YouTube thumbnail as `cover.webp` unless given `--convert-thumbnails jpg`.
+yt-dlp attaches YouTube's thumbnail as is, as `cover.webp`, unless given
+`--convert-thumbnails jpg`.
