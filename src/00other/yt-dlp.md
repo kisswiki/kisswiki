@@ -140,6 +140,9 @@ bestaudio is best audio-only format not best overall audio <https://github.com/r
 
 <https://www.reddit.com/r/learnprogramming/comments/44nhzp/how_to_use_youtubedl_and_ffmpeg_to_download/d12vuln/>
 
+Embed the thumbnail as JPEG, so that more readers show it: `--embed-thumbnail --convert-thumbnails jpg`
+(without the conversion an mkv gets `cover.webp`). For thumbnails of mkv in Finder see [../os/macos/quicklook.md](../os/macos/quicklook.md).
+
 ## playlist
 
 If you have a nonstandard URL (timestamped or video stamped) You have to remove everything after the first variable in the url.
