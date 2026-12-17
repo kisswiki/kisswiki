@@ -18,6 +18,23 @@
 
 - https://github.com/po5/thumbfast
 
+## On-screen controller like IINA
+
+[mpv-osc](https://github.com/rofrol/mpv-osc) is a panel you can drag, with
+[thumbfast](https://github.com/po5/thumbfast) thumbnails.
+
+```bash
+git clone https://github.com/rofrol/mpv-osc.git ~/personal_projects/mpv-osc
+mkdir -p ~/.config/mpv/scripts
+ln -s ~/personal_projects/mpv-osc/iina-osc.lua ~/.config/mpv/scripts/
+# thumbnails; skip if you already have thumbfast.lua, this overwrites it
+curl -fLo ~/.config/mpv/scripts/thumbfast.lua \
+    https://raw.githubusercontent.com/po5/thumbfast/330d25ff55c749046051370a2afe5cd045e8f9fe/thumbfast.lua
+```
+
+Remove other OSC scripts (for example `osc.lua`) from
+`~/.config/mpv/scripts/`, or two controllers are shown.
+
 ## Power usage
 
 quicktime uses 5%, mpv uses 40% when looking at battery widget fro stats app.
