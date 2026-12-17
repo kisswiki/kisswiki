@@ -54,7 +54,7 @@ notes; this page says what each step is for.
    - `mkv-add-srt Film.mkv Film.pl.srt [Film.en.srt]`: adds them without
      re-encoding. It writes a whole new copy next to the file and only then
      replaces the old one, so the disk needs free space of about the film's
-     size.
+     size. I use it when I do not want a separate `.srt` file.
 4. **Shrink**: `hevc-encode IN.mkv` (10-bit x265 CRF 18, Opus 384k audio).
    A remux is tens of GB (a 33 GB video stream became about 17 GB in the
    measured 1080p film). HEVC rather than AV1 because M1/M2 decode HEVC in
