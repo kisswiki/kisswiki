@@ -50,6 +50,17 @@ notes; this page says what each step is for.
    measurements: [hevc_encode_film.md](../ffmpeg/hevc_encode_film.md). They
    were measured on a 1080p source, not on 4K HDR.
 
+## Why `hevc-encode-no-subs`
+
+It is only a shorter name for `hevc-encode -S`: encode without the disc's
+subtitles. I use that when I have my own `.srt` (corrected or translated) and
+do not want the disc's PGS tracks in the file too:
+
+```sh
+hevc-encode-no-subs Film.mkv               # writes Film_HEVC.mkv
+mkv-add-srt Film_HEVC.mkv Film.pl.srt      # adds my subtitles
+```
+
 The scripts are in
 [dotfiles/scripts](https://github.com/rofrol/dotfiles/tree/master/scripts).
 Manual commands: [mkvmerge.md](mkvmerge.md), [subtitle.md](subtitle.md).
