@@ -10,9 +10,15 @@ notes; this page says what each step is for.
   HD one.
 - I rip with [MakeMKV](https://www.makemkv.com/). The beta is free, but its
   key expires and has to be updated: <https://cable.ayra.ch/makemkv/>.
-- The drive needs firmware that lets MakeMKV read the disc raw
-  (LibreDrive), patched on many models. This matters for 4K discs; an
-  ordinary Blu-ray drive usually reads HD discs without it.
+- A drive that is compatible with LibreDrive has to be bought: LibreDrive is
+  what lets MakeMKV read a disc raw, and many drives need patched or
+  downgraded firmware for it. Check the model and firmware before buying
+  ([MakeMKV LibreDrive forum](https://forum.makemkv.com/forum/viewforum.php?f=19)).
+  This matters for 4K discs; an ordinary Blu-ray drive usually reads HD
+  discs without it.
+- DVDFab (paid) also runs on macOS and, unlike a MakeMKV backup (a folder
+  copied file by file), can make a sequential dump, as Xreveal does. I have
+  not measured whether that is faster.
 
 ## Steps
 
