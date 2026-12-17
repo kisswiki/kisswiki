@@ -52,7 +52,9 @@ notes; this page says what each step is for.
      If Claude objects because the subtitles are copyrighted, in my case it
      is enough to give the file a generic name, such as `sub.en.srt`;
    - `mkv-add-srt Film.mkv Film.pl.srt [Film.en.srt]`: adds them without
-     re-encoding.
+     re-encoding. It writes a whole new copy next to the file and only then
+     replaces the old one, so the disk needs free space of about the film's
+     size.
 4. **Shrink**: `hevc-encode IN.mkv` (10-bit x265 CRF 18, Opus 384k audio).
    A remux is tens of GB (a 33 GB video stream became about 17 GB in the
    measured 1080p film). HEVC rather than AV1 because M1/M2 decode HEVC in
