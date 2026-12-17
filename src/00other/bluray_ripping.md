@@ -66,6 +66,21 @@ hevc-encode-no-subs Film.mkv               # writes Film_HEVC.mkv
 mkv-add-srt Film_HEVC.mkv Film.pl.srt      # adds my subtitles
 ```
 
+## Why `.srt` and not `.vtt`
+
+I like the YouTube look, where one line arrives and the previous one moves up.
+Converting to `.vtt` does not give it: on YouTube it comes from how the
+automatic captions are cut into cues (each cue repeats the previous line and
+adds a new one). `mkv-subs-to-srt --vtt` converts the finished `.srt` with
+`ffmpeg`, which keeps the same cues and times, so both lines still appear and
+disappear together.
+
+Rebuilding the cues that way (A, then A and B, then B and C) would work in
+`.srt` too, without the smooth animation. A Blu-ray gives no time for each
+line, so the moment the second line appears would have to be estimated, from
+the text length or from the audio (Whisper). I have no script for this, and
+`srt-check`, `mkv-add-srt` and the translation skill all work on `.srt`.
+
 The scripts are in
 [dotfiles/scripts](https://github.com/rofrol/dotfiles/tree/master/scripts).
 Manual commands: [mkvmerge.md](mkvmerge.md), [subtitle.md](subtitle.md).
