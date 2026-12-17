@@ -1,0 +1,49 @@
+# My Blu-ray ripping process
+
+From a disc to a smaller MKV with English and Polish audio and subtitles,
+played on an Apple Silicon Mac. Commands and their details are in the linked
+notes; this page says what each step is for.
+
+## Disc and drive
+
+- A raw ISO is about 52 GB for a 4K (UHD) Blu-ray and about 32 GB for an
+  HD one.
+- I rip with [MakeMKV](https://www.makemkv.com/). The beta is free, but its
+  key expires and has to be updated: <https://cable.ayra.ch/makemkv/>.
+- The drive needs firmware that lets MakeMKV read the disc raw
+  (LibreDrive), patched on many models. This matters for 4K discs; an
+  ordinary Blu-ray drive usually reads HD discs without it.
+
+## Steps
+
+1. **Backup** the whole disc, decrypted, in MakeMKV. The result holds
+   `BDMV/`, so the disc is read once and everything else works from the copy.
+2. **Remux** the main film into one MKV:
+   `bluray-remux [-n] DISC [OUT.mkv | DIR]`. No re-encoding. Why a script:
+   the main playlist's number differs per disc, only English and Polish
+   tracks are wanted, and a disc marks every audio track as default, so a
+   player could pick the audio description. It uses:
+   - `bluray-playlists` to find the main playlist (most tracks, then
+     longest);
+   - `mkv-audio-roles` to find the audio description track by listening,
+     because the disc does not say which one it is.
+3. **Subtitles**, when I want my own `.srt` (corrected or translated):
+   - `mkv-subs-to-srt`: Blu-ray subtitles are images (PGS), so they need OCR;
+   - `burned-subs-scan`: some lines (alien speech, signs) are burned into
+     the picture and are in no subtitle track;
+   - `srt-check`: finds typical OCR errors and checks that a translation
+     keeps every block and timestamp;
+   - `mkv-add-srt Film.mkv Film.pl.srt [Film.en.srt]`: adds them without
+     re-encoding.
+4. **Shrink**: `hevc-encode IN.mkv` (10-bit x265 CRF 18, Opus 384k audio).
+   A remux is tens of GB (a 33 GB video stream became about 17 GB in the
+   measured 1080p film). HEVC rather than AV1 because M1/M2 decode HEVC in
+   hardware. `hevc-encode-no-subs` (or `hevc-encode -S`) leaves out the
+   disc's subtitles when I have my own. It runs `ffprogress` for a progress
+   bar with an ETA, which ffmpeg alone does not show. Settings and
+   measurements: [hevc_encode_film.md](../ffmpeg/hevc_encode_film.md). They
+   were measured on a 1080p source, not on 4K HDR.
+
+The scripts are in
+[dotfiles/scripts](https://github.com/rofrol/dotfiles/tree/master/scripts).
+Manual commands: [mkvmerge.md](mkvmerge.md), [subtitle.md](subtitle.md).
