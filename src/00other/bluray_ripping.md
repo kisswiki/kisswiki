@@ -42,6 +42,8 @@ notes; this page says what each step is for.
    - I translate the English subtitles to Polish with Claude, and while doing
      that Claude also fixes the OCR errors in the text extracted from the
      images (the Claude Code skill `subtitles-pl`, which uses `srt-check`);
+     If Claude objects because the subtitles are copyrighted, in my case it
+     is enough to give the file a generic name, such as `sub.en.srt`;
    - `mkv-add-srt Film.mkv Film.pl.srt [Film.en.srt]`: adds them without
      re-encoding.
 4. **Shrink**: `hevc-encode IN.mkv` (10-bit x265 CRF 18, Opus 384k audio).
