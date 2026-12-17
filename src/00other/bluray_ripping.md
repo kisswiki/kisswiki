@@ -6,8 +6,8 @@ notes; this page says what each step is for.
 
 ## Disc and drive
 
-- A raw ISO is about 52 GB for a 4K (UHD) Blu-ray and about 32 GB for an
-  HD one.
+- A backup is a folder (`BDMV/`), not an ISO: about 52 GB for a 4K (UHD)
+  Blu-ray and about 32 GB for an HD one.
 - I rip with [MakeMKV](https://www.makemkv.com/). The beta is free, but its
   key expires and has to be updated: <https://cable.ayra.ch/makemkv/>.
 - A drive that is compatible with LibreDrive has to be bought: LibreDrive is
