@@ -14,6 +14,10 @@ notes; this page says what each step is for.
   what lets MakeMKV read a disc raw, and many drives need patched or
   downgraded firmware for it. Check the model and firmware before buying
   ([MakeMKV LibreDrive forum](https://forum.makemkv.com/forum/viewforum.php?f=19)).
+  On the MakeMKV forum, pre-flashed drives are sold in
+  [Drives for sale, Flashing Services, where to buy](https://forum.makemkv.com/forum/viewforum.php?f=20);
+  the [flashing guide](https://forum.makemkv.com/forum/viewtopic.php?t=19634)
+  names recommended sellers.
   This matters for 4K discs; an ordinary Blu-ray drive usually reads HD
   discs without it.
 - DVDFab (paid) also runs on macOS and, unlike a MakeMKV backup (a folder
