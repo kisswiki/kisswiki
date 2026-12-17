@@ -18,6 +18,9 @@ notes; this page says what each step is for.
   [Drives for sale, Flashing Services, where to buy](https://forum.makemkv.com/forum/viewforum.php?f=20);
   the [flashing guide](https://forum.makemkv.com/forum/viewtopic.php?t=19634)
   names recommended sellers.
+  I bought mine from `skyrider`, who ships from Poland:
+  [Pioneer and LG drives, crossflashed and tested](https://forum.makemkv.com/forum/viewtopic.php?t=41303)
+  (contact in the post).
   This matters for 4K discs; an ordinary Blu-ray drive usually reads HD
   discs without it.
 - DVDFab (paid) also runs on macOS and, unlike a MakeMKV backup (a folder
